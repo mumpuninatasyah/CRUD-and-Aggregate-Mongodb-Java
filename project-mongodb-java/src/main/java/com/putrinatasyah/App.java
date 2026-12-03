@@ -9,7 +9,10 @@ import com.mongodb.client.model.Updates;
 import com.mongodb.client.model.Aggregates;
 import com.mongodb.client.model.Projections;
 import com.mongodb.client.model.Accumulators;
+import com.mongodb.client.model.Sorts;
 import java.util.Arrays;
+import java.util.ArrayList;
+import java.util.List;
 import org.bson.Document;
 
 public class App {
@@ -70,8 +73,35 @@ public class App {
             //     ))
             // )).forEach(doc -> System.out.println(doc.toJson()));
 
+            // List<Document> daftar = new ArrayList<>();
+
+            // daftar.add(new Document("id_transaction", "T101").append("id_pengguna", "P010")
+            //   .append("id_metode_pembayaran", "MP010").append("status_pembayaran", "Lunas").append("unit_price", 150000));
+            // daftar.add(new Document("id_transaction", "T102").append("id_pengguna", "P010")
+            //   .append("id_metode_pembayaran", "MP011").append("status_pembayaran", "Lunas").append("unit_price", 250000));
+            // daftar.add(new Document("id_transaction", "T103").append("id_pengguna", "P011")
+            //   .append("id_metode_pembayaran", "MP010").append("status_pembayaran", "Lunas").append("unit_price", 400000));
+            // daftar.add(new Document("id_transaction", "T104").append("id_pengguna", "P012")
+            //   .append("id_metode_pembayaran", "MP012").append("status_pembayaran", "Pending").append("unit_price", 75000));
+            // daftar.add(new Document("id_transaction", "T105").append("id_pengguna", "P011")
+            //   .append("id_metode_pembayaran", "MP011").append("status_pembayaran", "Lunas").append("unit_price", 300000));
+            // daftar.add(new Document("id_transaction", "T106").append("id_pengguna", "P013")
+            //   .append("id_metode_pembayaran", "MP010").append("status_pembayaran", "Gagal").append("unit_price", 120000));
+
+            // collection.insertMany(daftar);
+            // System.out.println(daftar.size() + " data berhasil ditambahkan.");
+
+            for (Document d : collection.aggregate(Arrays.asList(
+                 Aggregates.match(Filters.eq("status_pembayaran", "Lunas")),
+                 Aggregates.group("$id_pengguna", Accumulators.sum("total", "$unit_price")),
+                 Aggregates.sort(Sorts.descending("total")),
+                 Aggregates.limit(3)
+                
+                ))) {
+                    System.out.println(d.toJson());
+                }
+
 
 
     }
 } }
-
